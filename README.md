@@ -2,8 +2,6 @@
 
 See any folder as a ginkgo tree you can walk around. Subfolders are limbs and files are leaves. New files grow a sapling, and years-old files grow an ancient giant.
 
-![TreeViewer by day](pictures/day.jpg)
-
 Runs on your own computer with Python and a browser. Nothing to install, and no file or folder name leaves your machine.
 
 ## Run it
@@ -38,8 +36,6 @@ The same folder grows the same tree every time, until its files change or get ol
 - Works by day and by night, with a mouse, touch or keyboard
 
 Keys: `/` find, `S` scan, `O` outline, `E` export, `N` night, arrows and `+` `-` to move, `Backspace` to step out, `Esc` to close.
-
-![TreeViewer by night](pictures/night.jpg)
 
 ## How it is built
 
