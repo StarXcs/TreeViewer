@@ -1,63 +1,69 @@
 # TreeViewer
 
-A desktop app that maps any folder as a tree. Search the results, copy paths, and export to JSON, CSV or text.
+See any folder as a ginkgo tree you can walk around. Subfolders are limbs and files are leaves. New files grow a sapling, and years-old files grow an ancient giant.
 
-One Python file, standard library only. Nothing to install with pip.
+![TreeViewer by day](pictures/day.jpg)
 
-```
-├── 📄 README.md (812 B)
-├── 📁 docs/
-│   └── 📄 guide.pdf (47.2 KB)
-└── 📁 src/
-    ├── 📄 app.py (4.2 KB)
-    └── 📁 utils/
-        └── 📄 helpers.py (1.2 KB)
-```
-
-## Features
-
-- Scans in the background with a live count and a Stop button
-- Skips folders by name (`node_modules`) or by path
-- Filters by file extension, depth, file count and hidden files
-- Detects symbolic link loops
-- Marks folders it can't open instead of showing them as empty
-- Searches results and steps through each match
-- Right-click to copy a full path
-- Light and dark mode, and results that pop out into their own window
+Runs on your own computer with Python and a browser. Nothing to install, and no file or folder name leaves your machine.
 
 ## Run it
 
-Needs Python 3.8 or newer.
-
 ```
-python TreeViewer.py
+python start.py
 ```
 
-Built for Windows. It should also run on macOS and Linux. If Linux reports that `tkinter` is missing, install it with `sudo apt install python3-tk`.
+Your browser opens. Choose a folder, then press **Start scan**. Needs Python 3.8 or newer and a browser with WebGL 2.
 
-## How to use
+## Reading the tree
 
-1. Choose a folder with **Browse**.
-2. Add exclusions or filters if you need them.
-3. Press **Start Scan**.
-4. Search the results, or export them.
-
-| Option | What it does |
+| On the tree | In the folder |
 | --- | --- |
-| Exclude Subfolders | A folder name, a path inside the scanned folder, or a full path |
-| File Extension Filter | For example `.py,.txt`. Leave empty for all files |
-| Max depth | How many levels to show. 1 is the top level only |
-| Max files | Stops the scan after this many files. 0 means no limit |
-| Follow symbolic links | Off by default. Linked folders are listed but not opened |
+| Age of the tree | The typical (middle) age of the files: sapling under a month, young under a year, mature up to 3 years, old beyond that |
+| Trunk | The folder you are looking at. If one subfolder outweighs the rest, it carries the trunk on upward |
+| Limb | A subfolder. Thicker limbs hold more |
+| Leaf cluster | One file. Bigger leaves are bigger files, and in small folders each file gets several clusters |
+| Leaf color | Age, from green (new) through gold to brown (old), or file type |
+| Bare pale branch | A folder that could not be read |
+| Sawn stub | A folder you left out |
 
-## Exports
+The same folder grows the same tree every time, until its files change or get older. The wooden stake beside a sapling is only for show.
 
-| Format | Best for |
-| --- | --- |
-| JSON | Scripts. Keeps the full folder structure |
-| CSV | Excel. One row per item, with sizes in bytes for sorting |
-| TXT | Documentation. The tree as shown on screen |
+## What it does
 
-In the CSV, names that start with `=`, `+`, `-` or `@` get a leading `'` so a spreadsheet can't run them as formulas.
+- Scans with exclusions, file types, depth and file limits, hidden files, and link loop detection
+- Finds files by name and flies to each match
+- Shows only one limb at a time, for big folders
+- Copies full paths, and exports JSON, CSV and text
+- Lists everything in an outline, which can open in its own window
+- Works by day and by night, with a mouse, touch or keyboard
 
-Exports contain full folder paths and file names, so check them before sharing.
+Keys: `/` find, `S` scan, `O` outline, `E` export, `N` night, arrows and `+` `-` to move, `Backspace` to step out, `Esc` to close.
+
+![TreeViewer by night](pictures/night.jpg)
+
+## How it is built
+
+- `start.py` is the scanner and a small local server, using only Python's standard library
+- `src/` is strict TypeScript drawing in raw WebGL2, with no libraries
+- `docs/` is the built page
+- `classic/` is the first version, a Tkinter window
+
+Two parts worth a look:
+
+- `src/grow.ts` turns folders into wood using Leonardo's rule for branch thickness, the golden angle for spacing, and a growth habit that changes with age
+- `src/gl.ts` reads shader inputs out of the GLSL text at compile time, so a wrong name or value is a type error
+
+To change the page: `npm install`, then `npm run build`. To run the tests: `python -m unittest discover tests`.
+
+## Security
+
+- Listens on `127.0.0.1` only, and checks the host name of every request
+- Needs a random token, made fresh each run, before it lists or scans anything
+- Only reads names, sizes and dates. It never opens, changes or deletes files
+- Neutralizes file names that a spreadsheet would run as formulas
+
+Exports contain full folder paths, so check them before sharing.
+
+## Credits
+
+Lettering is Fira Sans, under the SIL Open Font License (`docs/fira-OFL.txt`).

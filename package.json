@@ -1,0 +1,15 @@
+{
+  "name": "treeviewer",
+  "version": "2.0.0",
+  "private": true,
+  "description": "See any folder as a tree that grows old with its files",
+  "scripts": {
+    "check": "tsc",
+    "build": "tsc && esbuild src/main.ts --bundle --format=iife --target=es2022 --outfile=docs/app.js",
+    "watch": "esbuild src/main.ts --bundle --format=iife --target=es2022 --outfile=docs/app.js --watch"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^6.0.3"
+  }
+}

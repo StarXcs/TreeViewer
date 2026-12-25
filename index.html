@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TreeViewer</title>
+<meta name="claude:search" content="TreeViewer shows a folder as a ginkgo tree in 3D. Subfolders are limbs, files are leaves, and the age of the files decides whether it is a sapling, a young tree or an ancient one. Walk around it, search, read details, and export the list. Opens on an invented sample folder and can show a folder you choose. A disk map, folder tree or file explorer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3 -2 26 28'%3E%3Cpath d='M10 17-1 9.500C-1 5 3 .5 8 .3 9 1 9.700 4 10 8.500 10.300 4 11 1 12 .3 17 .5 21 5 21 9.500zM10 17c.2 3 .4 5 1.200 7.500' fill='%23e0a91c' stroke='%23e0a91c' stroke-width='1.500' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" role="img" aria-label="The folder drawn as a tree. Use the outline to read it as a list."></canvas>
+<div id="tags"></div>
+<div id="tip" class="tag" hidden></div>
+
+<main id="frame">
+  <header id="board" class="board">
+    <h1 aria-label="TreeViewer">
+      <svg id="wordmark" viewBox="-3 -3 174 28" aria-hidden="true">
+        <path class="leaf" d="M10 17-1 9.500C-1 5 3 .5 8 .3 9 1 9.700 4 10 8.500 10.300 4 11 1 12 .3 17 .5 21 5 21 9.500zM10 17c.2 3 .4 5 1.200 7.500"/>
+        <path d="M29 1h15M36.500 1v20M44.500 8v13M44.500 14c0-4 3-6.500 7.500-6M55.500 14.500h12c0-4-2.500-6.800-6-6.800s-6.300 3-6.300 6.800 2.600 6.700 6.500 6.700c2.200 0 4-.8 5.200-2.400M72.500 14.500h12c0-4-2.500-6.800-6-6.800s-6.300 3-6.300 6.800 2.600 6.700 6.500 6.700c2.200 0 4-.8 5.200-2.400M87.500 1l7.300 20 7.300-20M107 8v13M107 1.300v.2M112.500 14.500h12c0-4-2.500-6.800-6-6.800s-6.300 3-6.300 6.800 2.600 6.700 6.500 6.700c2.200 0 4-.8 5.200-2.400M128 8l4.600 13 4.700-12 4.700 12 4.600-13M150 14.500h12c0-4-2.500-6.800-6-6.800s-6.300 3-6.300 6.800 2.600 6.700 6.500 6.700c2.200 0 4-.8 5.200-2.400"/>
+        <path d="M166.500 8v13M166.500 14c0-4 2-6 4-6"/>
+      </svg>
+    </h1>
+    <nav id="trail" aria-label="Folder path"></nav>
+    <p id="age"></p>
+    <p id="facts"></p>
+    <ul id="notes"></ul>
+  </header>
+
+  <nav id="tools" class="board" aria-label="Tools">
+    <button id="openScan" type="button" title="Scan a folder (S)" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7l-2-3H5a2 2 0 0 0-2 2zM12 17v-6M9 13.500l3-2.800 3 2.800"/></svg><span>Scan</span></button>
+    <button id="openFind" type="button" title="Find (/)" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.300 15.300 21 21"/></svg><span>Find</span></button>
+    <button id="openOutline" type="button" title="Outline (O)" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8 12h12M12 19h8M4 9v3h.500M8 16v3h.500"/></svg><span>Outline</span></button>
+    <button id="openExport" type="button" title="Export (E)" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>Export</span></button>
+    <button id="night" type="button" title="Day or night (N)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg><span>Night</span></button>
+  </nav>
+
+  <form id="find" class="board" role="search">
+    <input id="query" type="search" placeholder="Find a file or folder" aria-label="Find a file or folder" autocomplete="off" spellcheck="false">
+    <output id="found"></output>
+    <button id="previous" type="button" aria-label="Previous match" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button id="nextMatch" type="submit" aria-label="Next match" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  </form>
+
+  <section id="scan" class="board sheet" aria-label="Scan a folder" hidden>
+    <h2>Scan a folder</h2>
+    <form id="scanForm">
+      <div id="engineFolder" hidden>
+        <label for="folder">Folder</label>
+        <div class="join"><input id="folder" type="text" autocomplete="off" spellcheck="false"><button id="browse" type="button" aria-expanded="false">Browse</button></div>
+        <div id="picker" hidden>
+          <div id="places" class="chips"></div>
+          <div id="folders"></div>
+        </div>
+      </div>
+      <div id="browserFolder" hidden>
+        <div class="join wide"><label id="chooseFolder" class="button" for="files">Choose a folder</label><input id="files" type="file" multiple></div>
+        <p class="hint" id="browserHint"><span class="mouse">Or drop one on the tree. </span>It stays on your device, even if your browser calls it an upload. Links and full paths need the TreeViewer app.</p>
+      </div>
+
+      <label for="exclusion">Folders to leave out</label>
+      <div class="join"><input id="exclusion" type="text" placeholder="node_modules" autocomplete="off" spellcheck="false"><button id="addExclusion" type="button">Add</button></div>
+      <div id="exclusions" class="chips"></div>
+
+      <label for="extensions">Only these file types</label>
+      <input id="extensions" type="text" placeholder="All files, or .py, .txt" autocomplete="off" spellcheck="false">
+
+      <div class="pair">
+        <div><label for="depth">Levels deep</label><input id="depth" type="number" min="1" max="50" step="1" value="10" inputmode="numeric"></div>
+        <div><label for="most">Most files</label><input id="most" type="number" min="0" step="1" value="0" inputmode="numeric" aria-describedby="mostHint"></div>
+      </div>
+      <p id="mostHint" class="hint">0 means no limit.</p>
+
+      <label class="check"><input id="hidden" type="checkbox"><span>Hidden files and folders</span></label>
+      <label class="check"><input id="sizes" type="checkbox" checked><span>File sizes</span></label>
+      <label class="check"><input id="links" type="checkbox"><span>Follow links to other folders</span></label>
+
+      <p id="scanProblem" class="problem" role="alert" hidden></p>
+      <button id="startScan" type="submit" class="main">Start scan</button>
+    </form>
+  </section>
+
+  <section id="outline" class="board sheet" aria-label="Outline" hidden>
+    <div class="head">
+      <h2>Outline</h2>
+      <button id="fold" type="button">Close all</button>
+      <button id="popOut" type="button" hidden>Pop out</button>
+    </div>
+    <div id="list" role="tree" tabindex="0" aria-label="Files and folders"></div>
+  </section>
+
+  <section id="export" class="board sheet" aria-label="Export" hidden>
+    <h2>Export</h2>
+    <button type="button" data-format="json"><b>JSON</b><span>The full folder structure, for scripts</span></button>
+    <button type="button" data-format="csv"><b>CSV</b><span>One row per item, for Excel</span></button>
+    <button type="button" data-format="txt"><b>Text</b><span>The tree in plain characters, for a readme</span></button>
+    <button type="button" id="copyTree"><b>Copy as text</b><span>The same tree, ready to paste</span></button>
+    <p class="hint">Exports include full folder paths. Check them before you share.</p>
+  </section>
+
+  <section id="plate" class="board" aria-label="Details" hidden>
+    <button id="closePlate" type="button" aria-label="Close details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h2 id="plateName"></h2>
+    <p id="plateKind"></p>
+    <dl id="plateFacts"></dl>
+    <div id="plateActions"></div>
+  </section>
+
+  <section id="legend" class="board" aria-label="Leaf colors">
+    <div class="modes" role="radiogroup" aria-label="Color leaves by">
+      <button id="byAge" type="button" role="radio" aria-checked="true">Age</button>
+      <button id="byType" type="button" role="radio" aria-checked="false">Type</button>
+    </div>
+    <div id="swatches"></div>
+  </section>
+
+  <section id="progress" class="board" aria-label="Scan progress" hidden>
+    <svg id="rings" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+    <p><strong>Scanning</strong><span id="progressText"></span></p>
+    <button id="stop" type="button" class="main">Stop</button>
+  </section>
+
+  <p id="status" class="board" role="status" hidden></p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
